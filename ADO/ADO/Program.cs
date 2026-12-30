@@ -12,10 +12,27 @@ namespace ADO
 {
 	class Program
 	{
-		static SqlConnection connection;
+#if STATIC
+		static SqlConnection connection; 
+#endif
 		static void Main(string[] args)
 		{
 			string connection_string = "Data Source=DESKTOP-QHG18FL\\SQLEXPRESS;Initial Catalog=P_418_ADO_Movies;Integrated Security=True;Connect Timeout=3;Encrypt=False;TrustServerCertificate=True;ApplicationIntent=ReadWrite;MultiSubnetFailover=False";
+			Connector connector = new Connector(connection_string);
+			connector.Insert
+				(
+				"Movies",
+				"movie_id,title,release_date,director",
+				$"{connector.GetNextPrimaryKey("Movies")},N'Titanic',N'1997-11-01',1"
+				);
+			connector.Select("*", "Directors");
+			connector.Select("title,release_date,first_name,last_name", "Movies,Directors", "director=director_id");
+
+			Console.WriteLine("\n==========================================================\n");
+			Connector academy_connector = new Connector("Data Source=DESKTOP-QHG18FL\\SQLEXPRESS;Initial Catalog=P_418_Import;Integrated Security=True;Connect Timeout=3;Encrypt=False;TrustServerCertificate=True;ApplicationIntent=ReadWrite;MultiSubnetFailover=False");
+			academy_connector.Select("*", "Directions");
+			academy_connector.Select("*", "Disciplines");
+#if STATIC
 			connection = new SqlConnection(connection_string);
 			Console.WriteLine(connection_string);
 
@@ -41,6 +58,7 @@ namespace ADO
 			//Select("SELECT title, first_name, last_name FROM Movies JOIN Directors ON (director=director_id)");
 			//Console.WriteLine("======================================================================");
 
+#endif
 #if ALL_IN_MAIN
 			string cmd = "SELECT * FROM Directors";
 			SqlCommand command = new SqlCommand(cmd, connection);
@@ -82,6 +100,7 @@ namespace ADO
 #endif
 
 		}
+#if STATIC
 		public static void Insert(string cmd)
 		{
 			SqlCommand command = new SqlCommand(cmd, connection);
@@ -111,7 +130,7 @@ namespace ADO
 		}
 		public static void Select(string cmd)
 		{
-			SqlCommand command = new SqlCommand(cmd,connection);
+			SqlCommand command = new SqlCommand(cmd, connection);
 			connection.Open();
 			SqlDataReader reader = command.ExecuteReader();
 
@@ -138,7 +157,7 @@ namespace ADO
 		public static string GetPrimaryKeyColumnName(string table)
 		{
 			//RAW string - сохраняет все пробелыи переносы, нужна для точного форматирования.
-			string cmd = 
+			string cmd =
 $@"
 SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.CONSTRAINT_COLUMN_USAGE
 WHERE CONSTRAINT_NAME = 
@@ -158,6 +177,7 @@ WHERE CONSTRAINT_NAME =
 		public static int GetNextPrimaryKey(string table)
 		{
 			return GetLastPrimaryKey(table) + 1;
-		}
+		} 
+#endif
 	}
 }
